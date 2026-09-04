@@ -4,76 +4,7 @@ import Nav from '../components/Nav.astro';
 import BigCta from '../components/BigCta.astro';
 import Newsletter from '../components/Newsletter.astro';
 import Footer from '../components/Footer.astro';
-
-const toolkits = [
-  {
-    id: 'ai-docs-playbook',
-    formName: 'ai-docs-playbook',
-    tag: 'Free · For individual writers',
-    tagColor: 'tag-purple',
-    title: 'The AI Docs Playbook',
-    audience: 'Practical AI workflows for technical writers who want a more consistent documentation process.',
-    desc: 'Five reusable workflows based on documentation work. They work with ChatGPT, Claude, Gemini, and other AI assistants.',
-    contents: [
-      'Set up an AI assistant with the right documentation context so it works based on your standards instead of making assumptions.',
-      'Turn support conversations into clear, actionable documentation tasks.',
-      'Draft documentation from screenshots while identifying details that still need to be verified.',
-      'Run a copy edit that checks your documentation against your style guide without rewriting your voice.',
-      'Create or restructure documentation pages using established documentation patterns.',
-    ],
-    ctaLabel: 'Get the Playbook',
-  },
-  {
-    id: 'ai-doc-pipeline',
-    formName: 'ai-doc-pipeline',
-    tag: 'Free · For senior writers & teams',
-    tagColor: 'tag-teal',
-    title: 'The AI Documentation Pipeline',
-    audience: 'For technical writers and documentation leads working in git-based repositories who want consistent AI workflows across a team.',
-    desc: 'A three-layer system that brings AI into the documentation workflow, from planning and drafting to review and release. It lives in your repository so the process stays consistent as your team grows.',
-    contents: [
-      'Skills layer: reusable AI workflows for research, planning, drafting, reviewing, and publishing documentation.',
-      'Editor prompts: lightweight instructions for content reviews, terminology checks, and documentation audits.',
-      'CI automation: automated checks with Vale prose linting and AI-generated pull request summaries.',
-      'Project instruction file pattern: a way to give AI tools consistent repository-specific guidance.',
-      'Setup guides for Claude Code, Cursor, and Windsurf, plus guidance for adapting the workflow to your own stack.',
-    ],
-    ctaLabel: 'Get the Pipeline',
-  },
-  {
-    id: 'ai-ready-docs-framework',
-    formName: 'ai-ready-docs-framework',
-    tag: 'Free · For docs teams & leads',
-    tagColor: 'tag-neutral',
-    title: 'The AI-Ready Documentation Framework',
-    audience: 'For documentation leads and teams preparing their docs for AI tools, including coding agents, copilots, and RAG systems.',
-    desc: 'A seven-phase framework for improving how AI tools discover, read, and use documentation. It covers benchmarking, machine-readable delivery, content structure, agent instruction files, AI-assisted workflows, maintenance, and measurement.',
-    contents: [
-      'The seven-phase framework: baseline benchmarking, machine-readable delivery, page structure improvements, agent instruction files, AI-assisted contribution workflows, maintenance, and measurement.',
-      'How to create and automate llms.txt and llms-full.txt, with setup guidance for Docusaurus, MkDocs, Sphinx, Read the Docs, and GitBook.',
-      'The reference-table pattern for converting configuration documentation from paragraphs into structured content that AI tools can extract more easily.',
-      'An AGENTS.md template with guidance on writing useful instructions and deciding what belongs in the file.',
-      'A companion case study showing how one team measured problems, prioritized fixes, and decided which changes were worth building.',
-    ],
-    ctaLabel: 'Get the Framework',
-  },
-  {
-    id: 'translation-pipeline',
-    formName: 'translation-pipeline',
-    tag: 'Free · For multilingual teams',
-    tagColor: 'tag-yellow',
-    title: 'The AI Translation Pipeline',
-    audience: 'For teams maintaining documentation in multiple languages who want a more reliable translation workflow.',
-    desc: 'A structured system for translating documentation with change detection, glossary management, and human review built into the process. It helps teams automate repetitive translation work while keeping control over terminology and quality.',
-    contents: [
-      'Translation script with change detection: translates only the content that has changed since the last run.',
-      'CI workflow: creates translation updates in a separate branch and opens a pull request for human review.',
-      'Three-layer glossary system: manages terminology at the global, folder, and file levels.',
-      'Review guide: helps reviewers identify common AI translation issues and check for accuracy before publishing.',
-    ],
-    ctaLabel: 'Get the Translation Pipeline',
-  },
-];
+import { visibleToolkits } from '../data/resources';
 ---
 
 <BaseLayout
@@ -105,6 +36,7 @@ const toolkits = [
       <!-- Row 1: Playbook + Pipeline (2-col) -->
       <div class="resources-grid">
         <article class="resource-card scroll-fade">
+          <a href="https://selar.co/3350v0" class="card-cover-link" target="_blank" rel="noopener noreferrer" aria-hidden="true" tabindex="-1"></a>
           <div class="card-top">
             <span class="res-tag tag-yellow">Free Ebook</span>
           </div>
@@ -114,8 +46,9 @@ const toolkits = [
           <p class="res-desc">A practical guide to breaking into technical writing: what the role actually involves, the tools you need to know, how to build a portfolio with no work experience, and how to land your first job.</p>
           <a href="https://selar.co/3350v0" class="res-btn ebook-link" target="_blank" rel="noopener noreferrer">Get the Ebook →</a>
         </article>
-        {toolkits.map((r) => (
+        {visibleToolkits.map((r) => (
           <article class="resource-card scroll-fade">
+            <a href={`/resources/${r.id}/`} class="card-cover-link" aria-label={`View details for ${r.title}`}></a>
             <div class="card-top">
               <span class:list={['res-tag', r.tagColor]}>{r.tag}</span>
             </div>
@@ -376,12 +309,18 @@ const toolkits = [
 
   /* Shared card */
   .resource-card {
+    position: relative;
     background: var(--color-card); border: 1px solid var(--white-08);
     border-top: 2px solid var(--color-purple); border-radius: 8px; padding: 2rem;
     display: flex; flex-direction: column; gap: 1.1rem;
     transition: transform 0.2s, box-shadow 0.2s;
   }
   .resource-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(132,12,214,0.15); }
+
+  /* Makes the whole toolkit card clickable through to its /resources/[slug]
+     page. Sits behind the details toggle and the signup form (both raised
+     to z-index 2 below) so those stay independently interactive. */
+  .card-cover-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 
   /* Tags */
   .res-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 0; }
@@ -399,7 +338,7 @@ const toolkits = [
 
   /* Contents — collapsed by default so the description and form are
      reachable without scrolling through every bullet; opens in place. */
-  .res-contents { border-top: 1px solid var(--white-08); border-bottom: 1px solid var(--white-08); padding: 0.85rem 0; }
+  .res-contents { position: relative; z-index: 2; border-top: 1px solid var(--white-08); border-bottom: 1px solid var(--white-08); padding: 0.85rem 0; }
   .res-contents[open] { padding-bottom: 1rem; }
   .contents-label {
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
@@ -417,7 +356,7 @@ const toolkits = [
   .item-text { flex: 1; min-width: 0; }
 
   /* Forms */
-  .res-form { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .res-form { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
   .res-input { width: 100%; background: var(--white-08); border: 1px solid var(--white-22); border-radius: 3px; padding: 12px 16px; font-family: var(--font-mono); font-size: 14px; color: var(--color-white); outline: none; transition: border-color 0.2s; }
   .res-input::placeholder { color: var(--color-grey); }
   .res-input:focus { border-color: var(--color-purple); }
