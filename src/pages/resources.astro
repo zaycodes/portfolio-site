@@ -35,24 +35,22 @@ import { visibleToolkits } from '../data/resources';
 
       <!-- Row 1: Playbook + Pipeline (2-col) -->
       <div class="resources-grid">
-        <article class="resource-card scroll-fade">
-          <a href="https://selar.co/3350v0" class="card-cover-link" target="_blank" rel="noopener noreferrer" aria-hidden="true" tabindex="-1"></a>
+        <article class="resource-card scroll-fade" id="getting-started-ebook">
           <div class="card-top">
             <span class="res-tag tag-yellow">Free Ebook</span>
           </div>
           <img src="/images/ebook-cover.jpg" alt="Getting Started in Technical Writing ebook cover" class="ebook-cover" loading="lazy" />
-          <h2 class="res-title">Getting Started in Technical Writing</h2>
+          <h2 class="res-title"><a href="https://selar.co/3350v0" class="res-title-link" target="_blank" rel="noopener noreferrer">Getting Started in Technical Writing</a></h2>
           <p class="res-audience">For people exploring technical writing as a career or trying to get their first role.</p>
           <p class="res-desc">A practical guide to breaking into technical writing: what the role actually involves, the tools you need to know, how to build a portfolio with no work experience, and how to land your first job.</p>
           <a href="https://selar.co/3350v0" class="res-btn ebook-link" target="_blank" rel="noopener noreferrer">Get the Ebook →</a>
         </article>
         {visibleToolkits.map((r) => (
-          <article class="resource-card scroll-fade">
-            <a href={`/resources/${r.id}/`} class="card-cover-link" aria-label={`View details for ${r.title}`}></a>
+          <article class="resource-card scroll-fade" id={r.id}>
             <div class="card-top">
               <span class:list={['res-tag', r.tagColor]}>{r.tag}</span>
             </div>
-            <h2 class="res-title">{r.title}</h2>
+            <h2 class="res-title"><a href={`#${r.id}`} class="res-title-link">{r.title}</a></h2>
             <p class="res-audience">{r.audience}</p>
             <p class="res-desc">{r.desc}</p>
             <details class="res-contents">
@@ -77,8 +75,10 @@ import { visibleToolkits } from '../data/resources';
             >
               <input type="hidden" name="resource" value={r.formName} />
               <input type="hidden" name="bot-field" />
-              <input type="text" name="firstName" placeholder="First name" class="res-input" required autocomplete="given-name" />
-              <input type="text" name="lastName" placeholder="Last name" class="res-input" required autocomplete="family-name" />
+              <div class="res-input-row">
+                <input type="text" name="firstName" placeholder="First name" class="res-input" required autocomplete="given-name" />
+                <input type="text" name="lastName" placeholder="Last name" class="res-input" required autocomplete="family-name" />
+              </div>
               <input type="email" name="email" placeholder="your@email.com" class="res-input" required autocomplete="email" />
               <button type="submit" class="res-btn">{r.ctaLabel} →</button>
             </form>
@@ -304,23 +304,24 @@ import { visibleToolkits } from '../data/resources';
   .subscribe-error { background: rgba(214,12,12,0.1); border: 1px solid rgba(214,12,12,0.3); border-radius: 6px; padding: 12px 16px; font-size: 14px; color: var(--white-55); margin-bottom: 1.5rem; }
   .subscribe-error a { color: var(--color-purple); }
 
-  /* Row 1 — 2-column grid */
-  .resources-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  /* One card per row, not a 2-column grid. Each card has its own id, so a
+     link to /resources#some-id needs to land on exactly one card, not a row
+     that happens to hold two. Capped width keeps the wider card readable
+     instead of stretching text across the full container. */
+  .resources-grid { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 900px; margin: 0 auto 16px; gap: 20px; }
 
   /* Shared card */
   .resource-card {
-    position: relative;
     background: var(--color-card); border: 1px solid var(--white-08);
     border-top: 2px solid var(--color-purple); border-radius: 8px; padding: 2rem;
     display: flex; flex-direction: column; gap: 1.1rem;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    /* Keeps an #anchor jump from landing flush under the sticky nav (56px). */
+    scroll-margin-top: 76px;
   }
   .resource-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(132,12,214,0.15); }
-
-  /* Makes the whole toolkit card clickable through to its /resources/[slug]
-     page. Sits behind the details toggle and the signup form (both raised
-     to z-index 2 below) so those stay independently interactive. */
-  .card-cover-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  /* Briefly highlights the card someone was linked to, e.g. /resources#ai-docs-playbook. */
+  .resource-card:target { border-color: var(--color-purple); box-shadow: 0 0 0 3px rgba(132,12,214,0.25); }
 
   /* Tags */
   .res-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 0; }
@@ -333,12 +334,15 @@ import { visibleToolkits } from '../data/resources';
 
   /* Text */
   .res-title { font-size: clamp(22px, 3vw, 28px); font-weight: 800; color: var(--color-white); letter-spacing: -0.03em; line-height: 1.1; }
+  /* Click or right-click to copy the direct link to this resource, e.g. /resources#ai-docs-playbook. */
+  .res-title-link { color: inherit; text-decoration: none; }
+  .res-title-link:hover { color: var(--color-purple); }
   .res-audience { font-size: 13px; color: var(--color-purple); font-family: var(--font-mono); line-height: 1.5; }
   .res-desc { font-size: 15px; color: var(--white-55); line-height: 1.75; }
 
   /* Contents — collapsed by default so the description and form are
      reachable without scrolling through every bullet; opens in place. */
-  .res-contents { position: relative; z-index: 2; border-top: 1px solid var(--white-08); border-bottom: 1px solid var(--white-08); padding: 0.85rem 0; }
+  .res-contents { border-top: 1px solid var(--white-08); border-bottom: 1px solid var(--white-08); padding: 0.85rem 0; }
   .res-contents[open] { padding-bottom: 1rem; }
   .contents-label {
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
@@ -356,7 +360,9 @@ import { visibleToolkits } from '../data/resources';
   .item-text { flex: 1; min-width: 0; }
 
   /* Forms */
-  .res-form { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .res-form { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .res-input-row { display: flex; gap: 8px; }
+  .res-input-row .res-input { min-width: 0; }
   .res-input { width: 100%; background: var(--white-08); border: 1px solid var(--white-22); border-radius: 3px; padding: 12px 16px; font-family: var(--font-mono); font-size: 14px; color: var(--color-white); outline: none; transition: border-color 0.2s; }
   .res-input::placeholder { color: var(--color-grey); }
   .res-input:focus { border-color: var(--color-purple); }
@@ -396,5 +402,6 @@ import { visibleToolkits } from '../data/resources';
   .ebook-cover { width: 100%; max-width: 260px; margin: 0 auto; border-radius: 4px; display: block; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
   .ebook-link { display: inline-block; text-decoration: none; margin-top: auto; }
 
-  @media (max-width: 700px) { .resources-grid { grid-template-columns: minmax(0, 1fr); } .blog-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 700px) { .blog-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 400px) { .res-input-row { flex-direction: column; } }
 </style>

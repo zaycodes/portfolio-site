@@ -1,12 +1,11 @@
-// Shared data for the AI documentation toolkits shown on /resources and
-// linked individually at /resources/[slug]. `id` doubles as the URL slug,
-// the Sender.net form/resource key, and the `resource` query param used by
-// success.astro — keep it in sync with netlify/functions/subscribe.mjs and
-// success.astro's RESOURCE_FILES map if you rename one.
+// Shared data for the AI documentation toolkits shown on /resources. `id`
+// doubles as the anchor id (linkable as /resources#id), the Sender.net
+// form/resource key, and the `resource` query param used by success.astro —
+// keep it in sync with netlify/functions/subscribe.mjs and success.astro's
+// RESOURCE_FILES map if you rename one.
 //
-// Set `hidden: true` to pull a toolkit off the site (grid card + its
-// individual /resources/[slug] page) without losing the content — flip it
-// back to reinstate.
+// Set `hidden: true` to pull a toolkit off the grid without losing the
+// content — flip it back to reinstate.
 export interface Toolkit {
   id: string;
   formName: string;
