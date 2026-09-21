@@ -249,7 +249,7 @@ export const workItems: WorkItem[] = [
       ],
       outcome: "The first phase ships with Camunda 8.10: the Self-Managed documentation now mirrors how engineers actually deploy and operate the platform. A first-time deployer can follow an official path, and a day-two operator can find backup, upgrade, or scaling guidance without knowing which component owns it. The migration preserved every existing link and left behind a documented IA blueprint and page map so the remaining phases can continue from a clear foundation. Start to finish this was information architecture and content strategy, defining the problem, researching the users, designing the structure, and owning its delivery, on documentation where findability directly shapes first-deployment success and support load.",
     },
-    link: 'https://docs.camunda.io/docs/next/self-managed/',
+    link: 'https://docs.camunda.io/docs/self-managed/about-self-managed/',
     linkLabel: 'View the restructured documentation',
     secondaryLink: 'https://github.com/camunda/camunda-docs/issues/9119',
     secondaryLinkLabel: 'View the initiative on GitHub',
