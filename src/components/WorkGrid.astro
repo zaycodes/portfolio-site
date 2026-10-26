@@ -56,8 +56,8 @@ const badgeClasses: Record<string, string> = {
     )}
 
     <div class="work-grid" id="work-grid">
-      {displayItems.map(item => (
-        <WorkCard item={item} />
+      {displayItems.map((item, i) => (
+        <WorkCard item={item} index={i} />
       ))}
     </div>
 
@@ -78,13 +78,20 @@ const badgeClasses: Record<string, string> = {
         <span class="modal-badge" id="modal-badge"></span>
       </div>
       <div class="modal-header-actions">
-        <a class="modal-link modal-link--secondary" id="modal-link-secondary" href="#" target="_blank" rel="noopener noreferrer">
+        <button type="button" class="modal-link modal-link--secondary modal-copy" id="modal-copy">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+          </svg>
+          <span id="modal-copy-label">Copy link</span>
+        </button>
+        <!-- Both links start hidden with no href; openModal fills and shows them per case study. -->
+        <a class="modal-link modal-link--secondary hidden" id="modal-link-secondary" target="_blank" rel="noopener noreferrer">
           <span id="modal-link-secondary-label">View initiative</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
           </svg>
         </a>
-        <a class="modal-link" id="modal-link" href="#" target="_blank" rel="noopener noreferrer">
+        <a class="modal-link hidden" id="modal-link" target="_blank" rel="noopener noreferrer">
           <span id="modal-link-label">View documentation</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
@@ -209,16 +216,8 @@ const badgeClasses: Record<string, string> = {
     transition: opacity 0.45s ease, transform 0.45s ease;
   }
 
-  .work-grid.animated :global(.work-card) { opacity: 1; transform: translateY(0); }
-  .work-grid.animated :global(.work-card:nth-child(1)) { transition-delay: 0s; }
-  .work-grid.animated :global(.work-card:nth-child(2)) { transition-delay: 0.07s; }
-  .work-grid.animated :global(.work-card:nth-child(3)) { transition-delay: 0.14s; }
-  .work-grid.animated :global(.work-card:nth-child(4)) { transition-delay: 0.21s; }
-  .work-grid.animated :global(.work-card:nth-child(5)) { transition-delay: 0.28s; }
-  .work-grid.animated :global(.work-card:nth-child(6)) { transition-delay: 0.35s; }
-  .work-grid.animated :global(.work-card:nth-child(7)) { transition-delay: 0.42s; }
-  .work-grid.animated :global(.work-card:nth-child(8)) { transition-delay: 0.49s; }
-  .work-grid.animated :global(.work-card:nth-child(9)) { transition-delay: 0.56s; }
+  /* --i is each card's position, set by WorkCard, so the stagger covers every card however many there are */
+  .work-grid.animated :global(.work-card) { opacity: 1; transform: translateY(0); transition-delay: calc(var(--i, 0) * 0.07s); }
 
   .work-grid :global(.work-card.hidden) {
     display: none;
@@ -536,13 +535,18 @@ const badgeClasses: Record<string, string> = {
     color: var(--color-purple);
   }
 
+  .modal-copy { font-family: var(--font-sans); cursor: pointer; }
+
   /* Responsive */
   @media (max-width: 520px) {
     .work-grid { grid-template-columns: 1fr; }
-    .modal-header { padding: 1rem 1.1rem 0.85rem; flex-wrap: wrap; gap: 8px; }
-    .modal-link #modal-link-label,
-    .modal-link #modal-link-secondary-label { display: none; }
-    .modal-link { padding: 8px; }
+    /* Labels stay visible on phones — icon-only buttons read as blank. The
+       buttons wrap onto their own row instead, and the close button is
+       pinned top-right so it never wraps away from the corner. */
+    .modal-header { padding: 1rem 3.5rem 0.85rem 1.1rem; flex-wrap: wrap; gap: 8px; }
+    .modal-header-actions { width: 100%; justify-content: flex-start; gap: 8px; }
+    .modal-link { padding: 7px 12px; font-size: 11px; white-space: normal; }
+    .modal-close { position: absolute; top: 0.85rem; right: 1rem; }
     .filter-btn { font-size: 10px; padding: 4px 10px; }
     .modal-body { padding: 1rem; }
   }
@@ -582,10 +586,12 @@ const badgeClasses: Record<string, string> = {
   // ── Modal ────────────────────────────────────────────
   const overlay = document.getElementById('work-modal');
   const closeBtn = document.getElementById('modal-close');
+  let currentId = null;
 
   function openModal(id) {
     const item = workData.find(w => w.id === id);
     if (!item || !overlay) return;
+    currentId = id;
 
     // Populate header
     document.getElementById('modal-company').textContent = item.company;
@@ -672,21 +678,82 @@ const badgeClasses: Record<string, string> = {
     document.body.style.overflow = '';
   }
 
-  // Card click → open modal
+  // ── Shareable links (/work#case-study-id) ───────────
+  // Opening a case study puts its id in the URL so it can be copied and
+  // shared; loading a URL with that hash opens the same case study.
+  function idFromHash() {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    return workData.some(w => w.id === id) ? id : null;
+  }
+
+  // True when this page added the hash itself, so closing can step back
+  // through history instead of leaving a duplicate entry behind.
+  let pushedHash = false;
+
+  function showCaseStudy(id) {
+    if (window.location.hash !== '#' + id) {
+      history.pushState(null, '', '#' + id);
+      pushedHash = true;
+    }
+    openModal(id);
+  }
+
+  function dismissCaseStudy() {
+    if (!overlay || !overlay.classList.contains('open')) return;
+    if (pushedHash) { pushedHash = false; history.back(); return; } // popstate closes it
+    closeModal();
+    if (idFromHash()) history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+
+  window.addEventListener('popstate', () => {
+    pushedHash = false;
+    const id = idFromHash();
+    if (id) openModal(id); else closeModal();
+  });
+
+  // Card click → open modal. Ctrl/Cmd/Shift/middle clicks are left to the
+  // browser, so "open in new tab" follows the real /work#id link.
   cards.forEach(card => {
-    card.addEventListener('click', () => {
+    const link = card.querySelector('.card-link');
+    if (!link) return;
+    link.addEventListener('click', e => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
       const id = card.dataset.id;
-      if (id) openModal(id);
-    });
-    card.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+      if (id) showCaseStudy(id);
     });
   });
 
+  // Arriving on a shared link: show the card (clearing any filter hiding it) and open it.
+  const initialId = idFromHash();
+  if (initialId) {
+    const target = document.getElementById(initialId);
+    const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+    if (target && target.classList.contains('hidden') && allBtn) allBtn.click();
+    openModal(initialId);
+  }
+
+  // Copy link — always the canonical /work#id URL, whichever page the modal is on
+  const copyBtn = document.getElementById('modal-copy');
+  const copyLabel = document.getElementById('modal-copy-label');
+  copyBtn && copyBtn.addEventListener('click', () => {
+    if (!currentId) return;
+    const url = window.location.origin + '/work#' + currentId;
+    const done = () => {
+      copyLabel.textContent = 'Link copied';
+      setTimeout(() => { copyLabel.textContent = 'Copy link'; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url));
+    } else {
+      window.prompt('Copy this link:', url);
+    }
+  });
+
   // Close triggers
-  closeBtn && closeBtn.addEventListener('click', closeModal);
-  overlay && overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  closeBtn && closeBtn.addEventListener('click', dismissCaseStudy);
+  overlay && overlay.addEventListener('click', e => { if (e.target === overlay) dismissCaseStudy(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') dismissCaseStudy(); });
 
   // ── 3D tilt on hover ─────────────────────────────────
   cards.forEach(card => {

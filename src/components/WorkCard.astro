@@ -1,8 +1,8 @@
 ---
 import type { WorkItem } from '../data/work';
 
-interface Props { item: WorkItem; }
-const { item } = Astro.props;
+interface Props { item: WorkItem; index?: number; }
+const { item, index = 0 } = Astro.props;
 
 const typeClass = { api: 'badge-api', product: 'badge-product', ux: 'badge-ux', ops: 'badge-ops' }[item.type];
 const hasCover = !!item.coverImage;
@@ -23,13 +23,13 @@ const LOGO_LIGHT_VARIANT: Record<string, string> = {
 };
 ---
 
+<!-- `id` makes each card linkable as /work#id; the grid script opens that case study's modal on load. -->
 <article
   class="work-card"
+  id={item.id}
   data-id={item.id}
   data-type={item.type}
-  tabindex="0"
-  role="button"
-  aria-label={`${item.title} — click to view case study`}
+  style={`--i: ${index}`}
 >
   <div class={`card-inner type-${item.type}`}>
 
@@ -92,7 +92,7 @@ const LOGO_LIGHT_VARIANT: Record<string, string> = {
       <span class="card-company">{item.company}</span>
       <span class={`card-badge ${typeClass}`}>{item.typeLabel}</span>
     </div>
-    <h3 class="card-title">{item.title}</h3>
+    <h3 class="card-title"><a href={`/work#${item.id}`} class="card-link">{item.title}</a></h3>
     <p class="card-desc">{item.description}</p>
     <ul class="card-tags" role="list">
       {item.tags.slice(0, 4).map(tag => <li class="card-tag">{tag}</li>)}
@@ -110,11 +110,23 @@ const LOGO_LIGHT_VARIANT: Record<string, string> = {
   .work-card {
     perspective: 700px;
     cursor: pointer;
-    outline: none;
+    /* Keeps an #anchor jump from landing flush under the sticky nav (56px). */
+    scroll-margin-top: 76px;
   }
 
-  .work-card:focus-visible .card-inner {
+  .work-card:focus-within .card-inner {
     box-shadow: 0 0 0 2px rgba(132,12,214,0.4);
+  }
+
+  /* The title link is the card's one real link. Its ::after stretches over
+     the whole card so a click anywhere follows it, while right-click, copy
+     link and middle-click still work like any normal link. */
+  .card-link { color: inherit; text-decoration: none; outline: none; }
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
   }
 
   .card-inner {
@@ -311,8 +323,8 @@ const LOGO_LIGHT_VARIANT: Record<string, string> = {
     letter-spacing: -0.02em;
     transition: color 0.2s ease;
     padding: 0 1.25rem;
-    position: relative;
-    z-index: 1;
+    /* Deliberately not positioned, so .card-link::after sizes itself to
+       .card-inner instead of to the title. */
   }
 
   .work-card:hover .card-title { color: #bf7fff; }

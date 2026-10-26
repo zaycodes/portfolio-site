@@ -8,6 +8,7 @@ import CtaStrip from '../../components/CtaStrip.astro';
 import CtaLeadBlock from '../../components/CtaLeadBlock.astro';
 import Footer from '../../components/Footer.astro';
 import Newsletter from '../../components/Newsletter.astro';
+import { workItems } from '../../data/work';
 ---
 
 <BaseLayout
@@ -24,7 +25,7 @@ import Newsletter from '../../components/Newsletter.astro';
       <h1 class="page-title">Selected Work</h1>
       <p class="page-desc">Case studies across API documentation, product docs, UX writing, and documentation operations. All work is real. All metrics are from shipped products.</p>
       <div class="work-header-stats">
-        <div class="wstat"><span class="wstat-n">12</span><span class="wstat-l">case studies</span></div>
+        <div class="wstat"><span class="wstat-n">{workItems.length}</span><span class="wstat-l">case studies</span></div>
         <div class="wstat"><span class="wstat-n">4</span><span class="wstat-l">disciplines</span></div>
         <div class="wstat"><span class="wstat-n">6+</span><span class="wstat-l">companies</span></div>
         <div class="wstat"><span class="wstat-n">8+</span><span class="wstat-l">years experience</span></div>
