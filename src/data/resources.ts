@@ -40,22 +40,19 @@ export const toolkits: Toolkit[] = [
   {
     id: 'ai-doc-pipeline',
     formName: 'ai-doc-pipeline',
-    tag: 'Free · For senior writers & teams',
+    tag: 'Free · For technical writers & docs teams',
     tagColor: 'tag-teal',
     title: 'The AI Documentation Pipeline',
-    audience: 'For technical writers and documentation leads working in git-based repositories who want consistent AI workflows across a team.',
-    desc: 'A three-layer system that brings AI into the documentation workflow, from planning and drafting to review and release. It lives in your repository so the process stays consistent as your team grows.',
+    audience: 'For technical writers and documentation leads who keep their docs in a git repository and want the whole team to use AI the same way.',
+    desc: 'Five skills that take a documentation ticket through research, planning, drafting, and review. Each skill saves its work to a file, so everyone follows the same process and anyone can see how a page was put together.',
     contents: [
-      'Skills layer: reusable AI workflows for research, planning, drafting, reviewing, and publishing documentation.',
-      'Editor prompts: lightweight instructions for content reviews, terminology checks, and documentation audits.',
-      'CI automation: automated checks with Vale prose linting and AI-generated pull request summaries.',
-      'Project instruction file pattern: a way to give AI tools consistent repository-specific guidance.',
-      'Setup guides for Claude Code, Cursor, and Windsurf, plus guidance for adapting the workflow to your own stack.',
+      'The documentation process behind the skills, and why AI makes it easy to skip research and planning.',
+      'Five skills for branching, research, planning, drafting, and review, which you can run in order or one at a time.',
+      'A walkthrough of one ticket through all five skills, with screenshots of each stage.',
+      'An AGENTS.md template that gives your AI coding agent your style rules and repository layout.',
+      'Setup for Claude Code, Codex, GitHub Copilot, Cursor, and Gemini CLI, with the skills in a public repository.',
     ],
     ctaLabel: 'Get the Pipeline',
-    // Hidden while the content gets reworked — see conversation from
-    // 2026-09-04. Flip back to false when it's ready to go live again.
-    hidden: true,
   },
   {
     id: 'ai-ready-docs-framework',
